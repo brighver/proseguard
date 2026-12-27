@@ -1,46 +1,48 @@
 # proseguard
 
-proseguard is an English writing linter for the text around your code: README files, documentation, error messages, UI copy, and Git commit messages. It finds common misspellings, wordy phrases, stock language, and commit-message issues. It runs locally with no API key or runtime dependencies.
+proseguard is an English writing linter for the text around your code, including README files, documentation, error messages, UI copy, and Git commit messages. It finds common misspellings, wordy phrases, stock language, and commit-message issues. It runs locally with no API key or runtime dependencies.
 
 For example, it flags `recieve` as `SPELL-02` and suggests `receive`. It can also flag a commit subject such as `feat: adding export.` for using “adding” and ending with a period. Findings are suggestions to review in context, not a judgment that the text is always wrong.
 
 Use proseguard in the terminal, as live diagnostics in VS Code, in a GitHub Action, through an MCP client, or as an agent skill. The browser playground uses the same lint engine.
 
-## Quick start: command line
+## Check your project from the command line
 
-Install Node.js 18 or newer and Git, then clone the repository:
+Install Node.js 18 or newer and Git. Clone proseguard into a folder next to your own project, then run the linter from your project directory.
 
 ```sh
 git clone https://github.com/brighver/proseguard.git
-cd proseguard
+cd your-project
 
-# Check a Markdown or text file
-node bin/proseguard.js lint README.md
+# Check a file in your project
+node ../proseguard/bin/proseguard.js lint README.md
 
-# Check a Git commit message
-node bin/proseguard.js lint --commit-msg .git/COMMIT_EDITMSG
+# Check a Git commit message in your project
+node ../proseguard/bin/proseguard.js lint --commit-msg .git/COMMIT_EDITMSG
 
 # See all available rules
-node bin/proseguard.js rules
+node ../proseguard/bin/proseguard.js rules
 ```
 
-There is nothing to install inside the clone. The commands above run from the repository directory; proseguard is not advertised here as an npm-installed command.
+Replace `your-project` with your project's folder name. This example assumes your project and the proseguard clone share a parent directory. If they do not, replace `../proseguard/bin/proseguard.js` with the path to the cloned script. `README.md` and `.git/COMMIT_EDITMSG` refer to files in your own project. The commit-message file is created by Git when you make a commit.
+
+There is nothing to install inside the proseguard clone. Run the commands from your project directory so proseguard can find your project's configuration.
 
 Add `--fail-on warn` to make warnings fail a CI step, or `--json` for machine-readable output. `--fix` rewrites mapped spelling mistakes in place; review the changes afterward. Use `-` instead of a filename to read plain text from standard input. Exit codes are `0` for success, `1` when findings meet the chosen threshold, and `2` for usage, configuration, or read errors. The default threshold is `error`.
 
 With `--fix -`, corrected text goes to standard output and the exit code reflects any remaining findings. Use stdin on its own, without `--json` or additional file paths.
 
-## VS Code: findings as you type
+## See findings as you type in VS Code
 
 1. [Download the prebuilt VSIX](https://raw.githubusercontent.com/brighver/proseguard/refs/heads/main/extensions/vscode/proseguard-0.3.0.vsix).
 2. In desktop VS Code, open the Command Palette and choose **Extensions: Install from VSIX**. Select the downloaded file.
 3. Open a Markdown, plain-text, MDX, or Git commit-message document and start writing. Findings appear in the editor and Problems view.
 
-The extension uses the same rules and project configuration as the CLI. It supports local files and untitled documents in desktop VS Code; VS Code for the Web is not supported. See the [extension README](extensions/vscode/README.md) for settings and how to rebuild the VSIX.
+The extension checks documents in your own workspace using the same rules and project configuration as the CLI. You do not need to clone proseguard to use the VSIX. It supports local files and untitled documents in desktop VS Code; VS Code for the Web is not supported. See the [extension README](extensions/vscode/README.md) for settings and how to rebuild the VSIX.
 
-## GitHub Action: check documentation in CI
+## Check your documentation with GitHub Actions
 
-Add a workflow such as `.github/workflows/proseguard.yml` to your repository:
+Add a workflow such as `.github/workflows/proseguard.yml` to your own repository.
 
 ```yaml
 name: Check writing
@@ -58,17 +60,19 @@ jobs:
           fail-on: error
 ```
 
+The action checks files in your repository, not the proseguard repository. Change `README.md` to the file you want to check. `brighver/proseguard@main` identifies where GitHub should get the action; it does not change the repository being checked.
+
 The action requires Node.js 18 or newer on the runner. If `files` is omitted, it checks changed Markdown and text files for a push or pull request; the checkout needs the relevant Git history. It also accepts `commit-msg` and `fail-on`. Supply multiple paths separated by spaces, or one path per line when a filename contains spaces. `@main` follows the latest changes; pin the action to a commit SHA for a fixed version.
 
 ## Playground, MCP, and agent skill
 
-- **Playground:** try the [online playground](https://brighver.github.io/proseguard/playground/), or run `npm run playground` from the clone and open `http://localhost:4173/playground/`. Text is processed in your browser.
-- **MCP:** run `node bin/proseguard.js mcp` for the stdio server. It exposes `audit_text` and `list_rules`; configure your MCP client to run Node with the absolute path to `bin/proseguard.js`.
-- **Agent skill:** install the skill from the hosted repository with `npx skills add brighver/proseguard --skill proseguard`, or read [the skill](skills/proseguard/SKILL.md) directly.
+- **Playground** — try the [online playground](https://brighver.github.io/proseguard/playground/), or run `npm run playground` from the proseguard clone and open `http://localhost:4173/playground/`. Text is processed in your browser.
+- **MCP** — configure your MCP client to run Node with the absolute path to the cloned `bin/proseguard.js` script and the `mcp` argument. The stdio server exposes `audit_text` and `list_rules` for your own text.
+- **Agent skill** — install the skill with `npx skills add brighver/proseguard --skill proseguard`, or read [the skill](skills/proseguard/SKILL.md) directly.
 
 ## What the rules check
 
-The project has 30 deterministic rules: 25 phrase and spelling checks and five commit-message checks.
+The project has 30 deterministic rules, including 25 phrase and spelling checks and five commit-message checks.
 
 | Prefix | Checks |
 | --- | --- |
@@ -83,7 +87,7 @@ This is not a comprehensive grammar checker or an AI detector. Phrase rules are 
 
 ## Project configuration
 
-Create `.proseguard.json` in your project to change rules or exclude files:
+Create `.proseguard.json` in your project to change rules or exclude files.
 
 ```json
 {
@@ -102,7 +106,7 @@ For `lint`, proseguard searches the current working directory and its parents fo
 
 Exclusions match paths relative to the configuration file's directory, including explicitly supplied files and commit-message files. Patterns use forward slashes and support `*` within one path segment, `?` for one character, and `**` across segments; `**/` also matches zero directories. Patterns do not support negation, character classes, or paths outside the configuration directory. Standard input is never excluded. If every file is excluded, the command succeeds with zero files checked.
 
-To suppress a specific finding, put a directive with a reason on the same line or the preceding line:
+To suppress a specific finding, put a directive with a reason on the same line or the preceding line.
 
 ```text
 <!-- proseguard-ignore STYLE-01 -- quoted customer wording -->
@@ -110,6 +114,6 @@ To suppress a specific finding, put a directive with a reason on the same line o
 
 ## Development
 
-Run `npm test`, `npm run benchmark`, `npm run lint:docs`, and `npm run smoke`. The benchmark includes paired rule samples and an independent synthetic challenge set covering code, quotations, names, English varieties, and commit messages. It reports documented known false positives separately; unexpected findings and missed expected findings fail the check. The set is not a measure of general writing accuracy.
+From the proseguard clone, run `npm test`, `npm run benchmark`, `npm run lint:docs`, and `npm run smoke`. The benchmark includes paired rule samples and an independent synthetic challenge set covering code, quotations, names, English varieties, and commit messages. It reports documented known false positives separately; unexpected findings and missed expected findings fail the check. The set is not a measure of general writing accuracy.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Released under the [MIT License](LICENSE).

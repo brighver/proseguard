@@ -1,0 +1,17 @@
+name: Action self-test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Lint docs with the local action
+        uses: ./
+        with:
+          files: README.md CONTRIBUTING.md CHANGELOG.md sources/README.md skills/proseguard/SKILL.md skills/proseguard/references/style.md

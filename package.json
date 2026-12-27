@@ -1,0 +1,39 @@
+{
+  "name": "proseguard",
+  "version": "0.3.0",
+  "description": "English writing linter and agent skill for developer documentation, UI copy, and commits.",
+  "type": "module",
+  "bin": {
+    "proseguard": "bin/proseguard.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "rules",
+    "skills"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "benchmark": "node evals/benchmark.js",
+    "smoke": "node scripts/smoke.js",
+    "playground": "node scripts/serve.js",
+    "serve": "node scripts/serve.js",
+    "build:vscode": "node scripts/build-vscode.js",
+    "lint:docs": "node bin/proseguard.js lint README.md CONTRIBUTING.md CHANGELOG.md sources/README.md skills/proseguard/SKILL.md skills/proseguard/references/style.md extensions/vscode/README.md",
+    "selftest": "node --test && node evals/benchmark.js && npm run lint:docs && npm run smoke",
+    "prepublishOnly": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "english",
+    "writing",
+    "linter",
+    "developer-tools",
+    "agent-skills",
+    "mcp",
+    "conventional-commits"
+  ],
+  "license": "MIT"
+}

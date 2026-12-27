@@ -1,0 +1,40 @@
+name: 'proseguard'
+description: 'Lint English developer artifacts (Markdown, text, commit messages) with the proseguard rule set'
+author: 'proseguard contributors'
+branding:
+  icon: 'message-square'
+  color: 'blue'
+
+inputs:
+  files:
+    description: 'Space-separated paths, or one path per line for names with spaces. Leave empty to lint changed Markdown and text files.'
+    required: false
+    default: ''
+  commit-msg:
+    description: 'Optional path to a commit message file to lint, for example .git/COMMIT_EDITMSG.'
+    required: false
+    default: ''
+  fail-on:
+    description: 'Lowest severity that fails the step: error, warn, or info. Defaults to error.'
+    required: false
+    default: 'error'
+
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      env:
+        INPUT_FILES: ${{ inputs.files }}
+        INPUT_COMMIT_MSG: ${{ inputs.commit-msg }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        EVENT_NAME: ${{ github.event_name }}
+        PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        PUSH_BEFORE: ${{ github.event.before }}
+      run: |
+        set -euo pipefail
+        if ! command -v node >/dev/null 2>&1; then
+          echo "::error::proseguard requires Node.js 18 or newer on the runner."
+          exit 2
+        fi
+
+        node "$GITHUB_ACTION_PATH/scripts/action.js"

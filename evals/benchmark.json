@@ -1,0 +1,457 @@
+{
+  "version": 2,
+  "bad": [
+    {
+      "id": "STYLE-01",
+      "category": "style",
+      "kind": "text",
+      "text": "In today's digital age, every team needs our tool.",
+      "expect": [
+        "STYLE-01"
+      ]
+    },
+    {
+      "id": "STYLE-02",
+      "category": "style",
+      "kind": "text",
+      "text": "It goes without saying that this tool is essential.",
+      "expect": [
+        "STYLE-02"
+      ]
+    },
+    {
+      "id": "STYLE-03",
+      "category": "style",
+      "kind": "text",
+      "text": "It is worth noting that the server uses port 80.",
+      "expect": [
+        "STYLE-03"
+      ]
+    },
+    {
+      "id": "STYLE-04",
+      "category": "style",
+      "kind": "text",
+      "text": "Let us dive into the new feature.",
+      "expect": [
+        "STYLE-04"
+      ]
+    },
+    {
+      "id": "STYLE-05",
+      "category": "style",
+      "kind": "text",
+      "text": "In conclusion, it is clear that all checks passed.",
+      "expect": [
+        "STYLE-05"
+      ]
+    },
+    {
+      "id": "STYLE-06",
+      "category": "style",
+      "kind": "text",
+      "text": "Try our cutting-edge platform.",
+      "expect": [
+        "STYLE-06"
+      ]
+    },
+    {
+      "id": "STYLE-07",
+      "category": "style",
+      "kind": "text",
+      "text": "The game-changing API is here.",
+      "expect": [
+        "STYLE-07"
+      ]
+    },
+    {
+      "id": "STYLE-08",
+      "category": "style",
+      "kind": "text",
+      "text": "This feature will revolutionize backups.",
+      "expect": [
+        "STYLE-08"
+      ]
+    },
+    {
+      "id": "WORD-01",
+      "category": "word",
+      "kind": "text",
+      "text": "Restart the service in order to apply updates.",
+      "expect": [
+        "WORD-01"
+      ]
+    },
+    {
+      "id": "WORD-02",
+      "category": "word",
+      "kind": "text",
+      "text": "The job stopped due to the fact that disk space ran out.",
+      "expect": [
+        "WORD-02"
+      ]
+    },
+    {
+      "id": "WORD-03",
+      "category": "word",
+      "kind": "text",
+      "text": "The server is offline at this point in time.",
+      "expect": [
+        "WORD-03"
+      ]
+    },
+    {
+      "id": "WORD-04",
+      "category": "word",
+      "kind": "text",
+      "text": "The token is used for the purpose of logging in.",
+      "expect": [
+        "WORD-04"
+      ]
+    },
+    {
+      "id": "WORD-05",
+      "category": "word",
+      "kind": "text",
+      "text": "The worker has the ability to retry requests.",
+      "expect": [
+        "WORD-05"
+      ]
+    },
+    {
+      "id": "WORD-06",
+      "category": "word",
+      "kind": "text",
+      "text": "In the event that the build fails, inspect the logs.",
+      "expect": [
+        "WORD-06"
+      ]
+    },
+    {
+      "id": "WORD-07",
+      "category": "word",
+      "kind": "text",
+      "text": "A number of tasks are queued.",
+      "expect": [
+        "WORD-07"
+      ]
+    },
+    {
+      "id": "WORD-08",
+      "category": "word",
+      "kind": "text",
+      "text": "Restart prior to applying updates.",
+      "expect": [
+        "WORD-08"
+      ]
+    },
+    {
+      "id": "SPELL-01",
+      "category": "spell",
+      "kind": "text",
+      "text": "Open teh file.",
+      "expect": [
+        "SPELL-01"
+      ]
+    },
+    {
+      "id": "SPELL-02",
+      "category": "spell",
+      "kind": "text",
+      "text": "We will recieve a response.",
+      "expect": [
+        "SPELL-02"
+      ]
+    },
+    {
+      "id": "SPELL-03",
+      "category": "spell",
+      "kind": "text",
+      "text": "Keep the files seperate.",
+      "expect": [
+        "SPELL-03"
+      ]
+    },
+    {
+      "id": "SPELL-04",
+      "category": "spell",
+      "kind": "text",
+      "text": "The error occured yesterday.",
+      "expect": [
+        "SPELL-04"
+      ]
+    },
+    {
+      "id": "SPELL-05",
+      "category": "spell",
+      "kind": "text",
+      "text": "The job will definately start.",
+      "expect": [
+        "SPELL-05"
+      ]
+    },
+    {
+      "id": "SPELL-06",
+      "category": "spell",
+      "kind": "text",
+      "text": "Set the enviroment variable.",
+      "expect": [
+        "SPELL-06"
+      ]
+    },
+    {
+      "id": "SPELL-07",
+      "category": "spell",
+      "kind": "text",
+      "text": "Update the dependancy.",
+      "expect": [
+        "SPELL-07"
+      ]
+    },
+    {
+      "id": "SPELL-08",
+      "category": "spell",
+      "kind": "text",
+      "text": "The deployment was succesful.",
+      "expect": [
+        "SPELL-08"
+      ]
+    },
+    {
+      "id": "SPELL-09",
+      "category": "spell",
+      "kind": "text",
+      "text": "Review the configuraton.",
+      "expect": [
+        "SPELL-09"
+      ]
+    },
+    {
+      "id": "COMMIT-01",
+      "category": "commit",
+      "kind": "commit",
+      "text": "feat: add export add export add export add export add export add export add export add export ",
+      "expect": [
+        "COMMIT-01"
+      ]
+    },
+    {
+      "id": "COMMIT-02",
+      "category": "commit",
+      "kind": "commit",
+      "text": "update export",
+      "expect": [
+        "COMMIT-02"
+      ]
+    },
+    {
+      "id": "COMMIT-03",
+      "category": "commit",
+      "kind": "commit",
+      "text": "feat: adding export",
+      "expect": [
+        "COMMIT-03"
+      ]
+    },
+    {
+      "id": "COMMIT-04",
+      "category": "commit",
+      "kind": "commit",
+      "text": "fix: repair crash.",
+      "expect": [
+        "COMMIT-04"
+      ]
+    },
+    {
+      "id": "COMMIT-05",
+      "category": "commit",
+      "kind": "commit",
+      "text": "feat: add cache\nCache responses",
+      "expect": [
+        "COMMIT-05"
+      ]
+    }
+  ],
+  "good": [
+    {
+      "id": "STYLE-01",
+      "category": "style",
+      "kind": "text",
+      "text": "Teams can share this tool."
+    },
+    {
+      "id": "STYLE-02",
+      "category": "style",
+      "kind": "text",
+      "text": "Back up your files daily."
+    },
+    {
+      "id": "STYLE-03",
+      "category": "style",
+      "kind": "text",
+      "text": "The server uses port 80."
+    },
+    {
+      "id": "STYLE-04",
+      "category": "style",
+      "kind": "text",
+      "text": "The feature sends a notification."
+    },
+    {
+      "id": "STYLE-05",
+      "category": "style",
+      "kind": "text",
+      "text": "All checks passed."
+    },
+    {
+      "id": "STYLE-06",
+      "category": "style",
+      "kind": "text",
+      "text": "The platform processes requests."
+    },
+    {
+      "id": "STYLE-07",
+      "category": "style",
+      "kind": "text",
+      "text": "The API is available."
+    },
+    {
+      "id": "STYLE-08",
+      "category": "style",
+      "kind": "text",
+      "text": "This feature stores backups."
+    },
+    {
+      "id": "WORD-01",
+      "category": "word",
+      "kind": "text",
+      "text": "Restart the service to apply updates."
+    },
+    {
+      "id": "WORD-02",
+      "category": "word",
+      "kind": "text",
+      "text": "The job stopped because disk space ran out."
+    },
+    {
+      "id": "WORD-03",
+      "category": "word",
+      "kind": "text",
+      "text": "The server is offline now."
+    },
+    {
+      "id": "WORD-04",
+      "category": "word",
+      "kind": "text",
+      "text": "The token authenticates requests."
+    },
+    {
+      "id": "WORD-05",
+      "category": "word",
+      "kind": "text",
+      "text": "The worker can retry requests."
+    },
+    {
+      "id": "WORD-06",
+      "category": "word",
+      "kind": "text",
+      "text": "If the build fails, inspect the logs."
+    },
+    {
+      "id": "WORD-07",
+      "category": "word",
+      "kind": "text",
+      "text": "Three tasks are queued."
+    },
+    {
+      "id": "WORD-08",
+      "category": "word",
+      "kind": "text",
+      "text": "Restart before applying updates."
+    },
+    {
+      "id": "SPELL-01",
+      "category": "spell",
+      "kind": "text",
+      "text": "Open the file."
+    },
+    {
+      "id": "SPELL-02",
+      "category": "spell",
+      "kind": "text",
+      "text": "We will receive a response."
+    },
+    {
+      "id": "SPELL-03",
+      "category": "spell",
+      "kind": "text",
+      "text": "Keep the files separate."
+    },
+    {
+      "id": "SPELL-04",
+      "category": "spell",
+      "kind": "text",
+      "text": "The error occurred yesterday."
+    },
+    {
+      "id": "SPELL-05",
+      "category": "spell",
+      "kind": "text",
+      "text": "The job will definitely start."
+    },
+    {
+      "id": "SPELL-06",
+      "category": "spell",
+      "kind": "text",
+      "text": "Set the environment variable."
+    },
+    {
+      "id": "SPELL-07",
+      "category": "spell",
+      "kind": "text",
+      "text": "Update the dependency."
+    },
+    {
+      "id": "SPELL-08",
+      "category": "spell",
+      "kind": "text",
+      "text": "The deployment was successful."
+    },
+    {
+      "id": "SPELL-09",
+      "category": "spell",
+      "kind": "text",
+      "text": "Review the configuration."
+    },
+    {
+      "id": "COMMIT-01",
+      "category": "commit",
+      "kind": "commit",
+      "text": "feat: add export"
+    },
+    {
+      "id": "COMMIT-02",
+      "category": "commit",
+      "kind": "commit",
+      "text": "chore: update export"
+    },
+    {
+      "id": "COMMIT-03",
+      "category": "commit",
+      "kind": "commit",
+      "text": "feat: add export"
+    },
+    {
+      "id": "COMMIT-04",
+      "category": "commit",
+      "kind": "commit",
+      "text": "fix: repair crash"
+    },
+    {
+      "id": "COMMIT-05",
+      "category": "commit",
+      "kind": "commit",
+      "text": "feat: add cache\n\nCache responses"
+    }
+  ]
+}

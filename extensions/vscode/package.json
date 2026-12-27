@@ -1,0 +1,34 @@
+{
+  "name": "proseguard",
+  "displayName": "proseguard",
+  "description": "Live English writing diagnostics for developer documentation and commit messages.",
+  "version": "0.3.0",
+  "publisher": "proseguard",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Linters"],
+  "main": "./extension.cjs",
+  "activationEvents": ["onStartupFinished", "onLanguage:markdown", "onLanguage:plaintext", "onLanguage:mdx", "onLanguage:git-commit"],
+  "extensionKind": ["workspace"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "configuration": {
+      "title": "proseguard",
+      "properties": {
+        "proseguard.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Show proseguard diagnostics in supported documents."
+        },
+        "proseguard.languages": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["markdown", "plaintext", "mdx", "git-commit"],
+          "scope": "resource",
+          "description": "Language IDs checked by proseguard."
+        }
+      }
+    }
+  }
+}

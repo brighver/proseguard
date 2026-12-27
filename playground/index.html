@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>proseguard playground - natural English for developer artifacts</title>
+  <meta name="description" content="Paste English text, Markdown, or a commit message and see deterministic proseguard findings in your browser. 30 rules, zero dependencies, no telemetry.">
+  <meta property="og:title" content="proseguard playground">
+  <meta property="og:description" content="Lint English developer artifacts in your browser. 30 rules, zero dependencies, no telemetry.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">pg</span>
+      <div>
+        <h1>proseguard <span class="playground-tag">playground</span></h1>
+        <p class="tagline">Natural English for developer artifacts, checked in your browser.</p>
+      </div>
+    </div>
+    <nav class="header-links" aria-label="Highlights">
+      <span class="pill"><span id="rule-count">30</span> rules</span>
+      <span class="pill">zero dependencies</span>
+      <span class="pill pill-green">no telemetry</span>
+    </nav>
+  </header>
+
+  <main>
+    <section class="workbench" aria-label="Playground">
+      <div class="panel editor-panel">
+        <div class="panel-head">
+          <div class="segmented" role="tablist" aria-label="Input mode">
+            <button class="seg is-active" data-mode="markdown" role="tab" aria-selected="true" type="button">Markdown</button>
+            <button class="seg" data-mode="text" role="tab" aria-selected="false" type="button">Plain text</button>
+            <button class="seg" data-mode="commit" role="tab" aria-selected="false" type="button">Commit message</button>
+          </div>
+          <div class="head-actions">
+            <button id="sample-bad" class="btn btn-ghost" type="button">Bad example</button>
+            <button id="sample-good" class="btn btn-ghost" type="button">Good example</button>
+            <button id="clear" class="btn btn-ghost" type="button">Clear</button>
+          </div>
+        </div>
+        <label class="sr-only" for="editor">Text to lint</label>
+        <textarea id="editor" spellcheck="false" autocomplete="off" placeholder="Paste English text, Markdown, or a commit message..."></textarea>
+        <div class="panel-foot">
+          <span id="char-count">0 characters</span>
+          <span>Runs locally, nothing leaves this page</span>
+        </div>
+      </div>
+
+      <div class="panel results-panel">
+        <div class="panel-head">
+          <div id="summary" class="summary" aria-live="polite"></div>
+        </div>
+        <div id="annotated" class="annotated" aria-label="Annotated text"></div>
+        <div id="findings" class="findings" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="rules-section" aria-label="Rule reference">
+      <div class="section-head">
+        <h2>Rule reference</h2>
+        <p>One JSON file drives the CLI, the docs, and this page.</p>
+      </div>
+      <div id="rules" class="rules-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      MIT licensed · <code>npx proseguard lint README.md</code> ·
+      <code>npx skills add &lt;owner&gt;/proseguard</code>
+    </p>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

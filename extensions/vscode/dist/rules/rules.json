@@ -1,0 +1,457 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "code": "STYLE-01",
+      "category": "style",
+      "severity": "warn",
+      "description": "in today's digital age",
+      "pattern": "\\bin today['’]s digital age\\b",
+      "flags": "iu",
+      "message": "Open with the specific fact.",
+      "examples": {
+        "bad": [
+          "In today's digital age, teams use caches."
+        ],
+        "good": [
+          "The cache keeps responses for five minutes."
+        ]
+      }
+    },
+    {
+      "code": "STYLE-02",
+      "category": "style",
+      "severity": "warn",
+      "description": "it goes without saying",
+      "pattern": "\\bit goes without saying\\b",
+      "flags": "iu",
+      "message": "State the point directly.",
+      "examples": {
+        "bad": [
+          "It goes without saying that backups matter."
+        ],
+        "good": [
+          "Keep a daily backup."
+        ]
+      }
+    },
+    {
+      "code": "STYLE-03",
+      "category": "style",
+      "severity": "info",
+      "description": "it is worth noting that",
+      "pattern": "\\bit is worth noting that\\b",
+      "flags": "iu",
+      "message": "Remove the introductory filler.",
+      "examples": {
+        "bad": [
+          "It is worth noting that the API is unstable."
+        ],
+        "good": [
+          "The API is unstable."
+        ]
+      }
+    },
+    {
+      "code": "STYLE-04",
+      "category": "style",
+      "severity": "info",
+      "description": "let us dive into",
+      "pattern": "\\blet us dive into\\b",
+      "flags": "iu",
+      "message": "Start with the subject.",
+      "examples": {
+        "bad": [
+          "Let us dive into the cache."
+        ],
+        "good": [
+          "The cache stores responses."
+        ]
+      }
+    },
+    {
+      "code": "STYLE-05",
+      "category": "style",
+      "severity": "info",
+      "description": "Redundant conclusion boilerplate",
+      "pattern": "\\bin conclusion,?\\s+(?:it is clear that|we can conclude that)\\b",
+      "flags": "iu",
+      "message": "State the conclusion directly.",
+      "examples": {
+        "bad": [
+          "In conclusion, it is clear that the migration succeeded."
+        ],
+        "good": [
+          "The migration succeeded."
+        ]
+      }
+    },
+    {
+      "code": "STYLE-06",
+      "category": "style",
+      "severity": "info",
+      "description": "Promotional cutting-edge claims about technology",
+      "pattern": "\\bcutting-edge\\b(?=\\s+(?:platforms?|services?|technolog(?:y|ies)|software|solutions?|systems?|products?|features?|apps?|applications?|models?|infrastructure)\\b)",
+      "flags": "iu",
+      "message": "Replace promotional language with a concrete fact.",
+      "examples": {
+        "bad": [
+          "This cutting-edge service caches responses."
+        ],
+        "good": [
+          "This service caches responses."
+        ]
+      }
+    },
+    {
+      "code": "STYLE-07",
+      "category": "style",
+      "severity": "info",
+      "description": "game-changing",
+      "pattern": "\\bgame-changing\\b",
+      "flags": "iu",
+      "message": "Explain the actual benefit.",
+      "examples": {
+        "bad": [
+          "This game-changing tool saves time."
+        ],
+        "good": [
+          "This tool saves two minutes per task."
+        ]
+      }
+    },
+    {
+      "code": "STYLE-08",
+      "category": "style",
+      "severity": "info",
+      "description": "revolutionize",
+      "pattern": "\\brevolutionize\\b",
+      "flags": "iu",
+      "message": "Describe the change concretely.",
+      "examples": {
+        "bad": [
+          "This will revolutionize deployment."
+        ],
+        "good": [
+          "This reduces deployment time."
+        ]
+      }
+    },
+    {
+      "code": "WORD-01",
+      "category": "word",
+      "severity": "warn",
+      "description": "in order to",
+      "pattern": "\\bin order to\\b",
+      "flags": "iu",
+      "message": "Use “to” when the meaning is unchanged.",
+      "examples": {
+        "bad": [
+          "Run tests in order to verify changes."
+        ],
+        "good": [
+          "Run tests to verify changes."
+        ]
+      }
+    },
+    {
+      "code": "WORD-02",
+      "category": "word",
+      "severity": "warn",
+      "description": "due to the fact that",
+      "pattern": "\\bdue to the fact that\\b",
+      "flags": "iu",
+      "message": "Consider “because”.",
+      "examples": {
+        "bad": [
+          "It failed due to the fact that the file was missing."
+        ],
+        "good": [
+          "It failed because the file was missing."
+        ]
+      }
+    },
+    {
+      "code": "WORD-03",
+      "category": "word",
+      "severity": "info",
+      "description": "at this point in time",
+      "pattern": "\\bat this point in time\\b",
+      "flags": "iu",
+      "message": "Consider “now”.",
+      "examples": {
+        "bad": [
+          "The service is unavailable at this point in time."
+        ],
+        "good": [
+          "The service is unavailable now."
+        ]
+      }
+    },
+    {
+      "code": "WORD-04",
+      "category": "word",
+      "severity": "info",
+      "description": "for the purpose of",
+      "pattern": "\\bfor the purpose of\\b",
+      "flags": "iu",
+      "message": "Consider “for” or “to”.",
+      "examples": {
+        "bad": [
+          "Use a token for the purpose of authentication."
+        ],
+        "good": [
+          "Use a token for authentication."
+        ]
+      }
+    },
+    {
+      "code": "WORD-05",
+      "category": "word",
+      "severity": "info",
+      "description": "has the ability to",
+      "pattern": "\\bhas the ability to\\b",
+      "flags": "iu",
+      "message": "Consider “can”.",
+      "examples": {
+        "bad": [
+          "The client has the ability to retry."
+        ],
+        "good": [
+          "The client can retry."
+        ]
+      }
+    },
+    {
+      "code": "WORD-06",
+      "category": "word",
+      "severity": "info",
+      "description": "in the event that",
+      "pattern": "\\bin the event that\\b",
+      "flags": "iu",
+      "message": "Consider “if”.",
+      "examples": {
+        "bad": [
+          "Retry in the event that the request fails."
+        ],
+        "good": [
+          "Retry if the request fails."
+        ]
+      }
+    },
+    {
+      "code": "WORD-07",
+      "category": "word",
+      "severity": "info",
+      "description": "a number of",
+      "pattern": "\\ba number of\\b(?!\\s+(?:type|kind|class)\\b)",
+      "flags": "iu",
+      "message": "Use a precise number or “several”.",
+      "examples": {
+        "bad": [
+          "A number of requests failed."
+        ],
+        "good": [
+          "Three requests failed."
+        ]
+      }
+    },
+    {
+      "code": "WORD-08",
+      "category": "word",
+      "severity": "info",
+      "description": "prior to",
+      "pattern": "\\bprior to\\b",
+      "flags": "iu",
+      "message": "Consider “before”.",
+      "examples": {
+        "bad": [
+          "Back up data prior to migration."
+        ],
+        "good": [
+          "Back up data before migration."
+        ]
+      }
+    },
+    {
+      "code": "SPELL-01",
+      "category": "spell",
+      "severity": "error",
+      "description": "Common misspelling: teh",
+      "pattern": "\\bteh\\b",
+      "flags": "iu",
+      "message": "Possible misspelling: '{match}' -> '{replacement}'.",
+      "map": {
+        "teh": "the"
+      },
+      "examples": {
+        "bad": [
+          "The teh value is set."
+        ],
+        "good": [
+          "The the value is set."
+        ]
+      }
+    },
+    {
+      "code": "SPELL-02",
+      "category": "spell",
+      "severity": "error",
+      "description": "Common misspelling: recieve",
+      "pattern": "\\brecieve\\b",
+      "flags": "iu",
+      "message": "Possible misspelling: '{match}' -> '{replacement}'.",
+      "map": {
+        "recieve": "receive"
+      },
+      "examples": {
+        "bad": [
+          "The recieve value is set."
+        ],
+        "good": [
+          "The receive value is set."
+        ]
+      }
+    },
+    {
+      "code": "SPELL-03",
+      "category": "spell",
+      "severity": "error",
+      "description": "Common misspelling: seperate",
+      "pattern": "\\bseperate\\b",
+      "flags": "iu",
+      "message": "Possible misspelling: '{match}' -> '{replacement}'.",
+      "map": {
+        "seperate": "separate"
+      },
+      "examples": {
+        "bad": [
+          "The seperate value is set."
+        ],
+        "good": [
+          "The separate value is set."
+        ]
+      }
+    },
+    {
+      "code": "SPELL-04",
+      "category": "spell",
+      "severity": "error",
+      "description": "Common misspelling: occured",
+      "pattern": "\\boccured\\b",
+      "flags": "iu",
+      "message": "Possible misspelling: '{match}' -> '{replacement}'.",
+      "map": {
+        "occured": "occurred"
+      },
+      "examples": {
+        "bad": [
+          "The occured value is set."
+        ],
+        "good": [
+          "The occurred value is set."
+        ]
+      }
+    },
+    {
+      "code": "SPELL-05",
+      "category": "spell",
+      "severity": "error",
+      "description": "Common misspelling: definately",
+      "pattern": "\\bdefinately\\b",
+      "flags": "iu",
+      "message": "Possible misspelling: '{match}' -> '{replacement}'.",
+      "map": {
+        "definately": "definitely"
+      },
+      "examples": {
+        "bad": [
+          "The definately value is set."
+        ],
+        "good": [
+          "The definitely value is set."
+        ]
+      }
+    },
+    {
+      "code": "SPELL-06",
+      "category": "spell",
+      "severity": "error",
+      "description": "Common misspelling: enviroment",
+      "pattern": "\\benviroment\\b",
+      "flags": "iu",
+      "message": "Possible misspelling: '{match}' -> '{replacement}'.",
+      "map": {
+        "enviroment": "environment"
+      },
+      "examples": {
+        "bad": [
+          "The enviroment value is set."
+        ],
+        "good": [
+          "The environment value is set."
+        ]
+      }
+    },
+    {
+      "code": "SPELL-07",
+      "category": "spell",
+      "severity": "error",
+      "description": "Common misspelling: dependancy",
+      "pattern": "\\bdependancy\\b",
+      "flags": "iu",
+      "message": "Possible misspelling: '{match}' -> '{replacement}'.",
+      "map": {
+        "dependancy": "dependency"
+      },
+      "examples": {
+        "bad": [
+          "The dependancy value is set."
+        ],
+        "good": [
+          "The dependency value is set."
+        ]
+      }
+    },
+    {
+      "code": "SPELL-08",
+      "category": "spell",
+      "severity": "error",
+      "description": "Common misspelling: succesful",
+      "pattern": "\\bsuccesful\\b",
+      "flags": "iu",
+      "message": "Possible misspelling: '{match}' -> '{replacement}'.",
+      "map": {
+        "succesful": "successful"
+      },
+      "examples": {
+        "bad": [
+          "The succesful value is set."
+        ],
+        "good": [
+          "The successful value is set."
+        ]
+      }
+    },
+    {
+      "code": "SPELL-09",
+      "category": "spell",
+      "severity": "error",
+      "description": "Common misspelling: configuraton",
+      "pattern": "\\bconfiguraton\\b",
+      "flags": "iu",
+      "message": "Possible misspelling: '{match}' -> '{replacement}'.",
+      "map": {
+        "configuraton": "configuration"
+      },
+      "examples": {
+        "bad": [
+          "The configuraton value is set."
+        ],
+        "good": [
+          "The configuration value is set."
+        ]
+      }
+    }
+  ]
+}

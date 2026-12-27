@@ -62,7 +62,7 @@ The action requires Node.js 18 or newer on the runner. If `files` is omitted, it
 
 ## Playground, MCP, and agent skill
 
-- **Playground:** run `npm run playground` from the clone and open `http://localhost:4173/playground/`. Text is processed in your browser.
+- **Playground:** try the [online playground](https://brighver.github.io/proseguard/playground/), or run `npm run playground` from the clone and open `http://localhost:4173/playground/`. Text is processed in your browser.
 - **MCP:** run `node bin/proseguard.js mcp` for the stdio server. It exposes `audit_text` and `list_rules`; configure your MCP client to run Node with the absolute path to `bin/proseguard.js`.
 - **Agent skill:** install the skill from the hosted repository with `npx skills add brighver/proseguard --skill proseguard`, or read [the skill](skills/proseguard/SKILL.md) directly.
 

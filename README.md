@@ -102,6 +102,17 @@ Create `.proseguard.json` in your project to change rules or exclude files.
 }
 ```
 
+Run `node ../proseguard/bin/proseguard.js init` from a project to create this file. Use `"extends": "strict"` to enable every rule as an error. File overrides can apply different settings to matching paths.
+
+```json
+{
+  "extends": "recommended",
+  "overrides": [
+    { "files": ["docs/**"], "rules": { "WORD-01": "warn" } }
+  ]
+}
+```
+
 ## Use the library
 
 The package exposes the same engine used by the CLI for Node.js integrations.

@@ -1,8 +1,8 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lintText as lintTextWith, lintCommitMessage as lintCommitWith, fixText as fixTextWith } from './lint.js';
-import { loadConfig, isExcluded } from './config.js';
+import { loadConfig, isExcluded, settingsForTarget } from './config.js';
 import { allRules } from './rules/index.js';
 import { formatPretty, toJson, toSarif } from './report.js';
 import { runMcpServer } from './mcp.js';
@@ -19,6 +19,7 @@ Usage:
   proseguard lint --commit-msg <file>
   proseguard lint --fix <file...>
   proseguard rules [--json]
+  proseguard init
   proseguard mcp
   proseguard --help | --version
 
@@ -168,9 +169,9 @@ function runLint(args) {
     console.error(`proseguard: ${error.message}`);
     return 2;
   }
-  const lintText = (text, opts = {}) => lintTextWith(text, { ...opts, ruleSettings: config.rules });
-  const lintCommitMessage = (text) => lintCommitWith(text, { ruleSettings: config.rules });
-  const fixText = (text, opts = {}) => fixTextWith(text, { ...opts, ruleSettings: config.rules });
+  const lintText = (text, target, opts = {}) => lintTextWith(text, { ...opts, ruleSettings: settingsForTarget(target, config) });
+  const lintCommitMessage = (text, target) => lintCommitWith(text, { ruleSettings: settingsForTarget(target, config) });
+  const fixText = (text, target, opts = {}) => fixTextWith(text, { ...opts, ruleSettings: settingsForTarget(target, config) });
 
   const results = [];
   const severityRank = { error: 0, warn: 1, info: 2 };
@@ -212,10 +213,10 @@ function runLint(args) {
       return 2;
     }
     if (options.fix) {
-      const fixed = fixText(text, { commit: true });
+      const fixed = fixText(text, options.commitMsg, { commit: true });
       if (options.commitMsg === '-') {
         process.stdout.write(fixed.text);
-        return hasFailure(lintCommitMessage(fixed.text)) ? 1 : 0;
+        return hasFailure(lintCommitMessage(fixed.text, options.commitMsg)) ? 1 : 0;
       }
       try {
         if (fixed.fixed > 0) writeFileSync(options.commitMsg, fixed.text, 'utf8');
@@ -225,14 +226,14 @@ function runLint(args) {
       }
       results.push({
         file: options.commitMsg,
-        findings: lintCommitMessage(fixed.text),
+        findings: lintCommitMessage(fixed.text, options.commitMsg),
         fixed: fixed.fixed,
       });
       return finish();
     }
     results.push({
       file: options.commitMsg === '-' ? 'COMMIT_EDITMSG' : options.commitMsg,
-      findings: lintCommitMessage(text),
+      findings: lintCommitMessage(text, options.commitMsg),
     });
     return finish();
   }
@@ -254,17 +255,17 @@ function runLint(args) {
 
     if (target === '-') {
       if (options.fix) {
-        const fixed = fixText(text);
+        const fixed = fixText(text, target);
         process.stdout.write(fixed.text);
-        return hasFailure(lintText(fixed.text)) ? 1 : 0;
+        return hasFailure(lintText(fixed.text, target)) ? 1 : 0;
       }
-      results.push({ file: 'stdin', findings: lintText(text) });
+      results.push({ file: 'stdin', findings: lintText(text, target) });
       continue;
     }
 
     const markdown = MARKDOWN_EXT.has(path.extname(target).toLowerCase());
     if (options.fix) {
-      const fixed = fixText(text, { markdown });
+      const fixed = fixText(text, target, { markdown });
       try {
         if (fixed.fixed > 0) writeFileSync(target, fixed.text, 'utf8');
       } catch (error) {
@@ -273,11 +274,11 @@ function runLint(args) {
       }
       results.push({
         file: target,
-        findings: lintText(fixed.text, { markdown }),
+        findings: lintText(fixed.text, target, { markdown }),
         fixed: fixed.fixed,
       });
     } else {
-      results.push({ file: target, findings: lintText(text, { markdown }) });
+      results.push({ file: target, findings: lintText(text, target, { markdown }) });
     }
   }
 
@@ -296,6 +297,15 @@ export async function main(argv) {
   }
   if (command === 'lint') return runLint(rest);
   if (command === 'mcp') return runMcpServer();
+  if (command === 'init') {
+    const filename = path.resolve('.proseguard.json');
+    try {
+      if (existsSync(filename)) { console.error(`proseguard: ${filename} already exists.`); return 2; }
+      writeFileSync(filename, '{\n  "extends": "recommended",\n  "rules": {},\n  "exclude": ["vendor/**"]\n}\n', 'utf8');
+      console.log(`Created ${filename}`);
+      return 0;
+    } catch (error) { console.error(`proseguard: cannot create ${filename}: ${error.message}`); return 2; }
+  }
   if (command === 'rules') {
     if (rest.includes('--json')) {
       const payload = allRules.map(({ code, severity, category, description }) => ({

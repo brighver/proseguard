@@ -3,6 +3,10 @@ import path from 'node:path';
 import { rulesByCode } from './rules/index.js';
 
 const CONFIG_NAME = '.proseguard.json';
+const PRESETS = {
+  recommended: {},
+  strict: Object.fromEntries([...rulesByCode].map(([code]) => [code, 'error'])),
+};
 
 function readConfig(filename, required) {
   try {
@@ -34,9 +38,12 @@ export function loadConfig({ cwd = process.cwd(), configPath, noConfig = false }
   let config;
   try { config = JSON.parse(content); } catch (error) { throw new Error(`invalid JSON in ${filename}: ${error.message}`); }
   if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error(`${filename}: configuration must be an object`);
-  for (const key of Object.keys(config)) if (!['rules', 'exclude'].includes(key)) throw new Error(`${filename}: unknown option ${key}`);
-  const rules = config.rules === undefined ? {} : config.rules;
-  if (!rules || typeof rules !== 'object' || Array.isArray(rules)) throw new Error(`${filename}: rules must be an object`);
+  for (const key of Object.keys(config)) if (!['extends', 'rules', 'exclude', 'overrides'].includes(key)) throw new Error(`${filename}: unknown option ${key}`);
+  const extendsList = config.extends === undefined ? [] : (Array.isArray(config.extends) ? config.extends : [config.extends]);
+  if (extendsList.some((item) => typeof item !== 'string' || !PRESETS[item])) throw new Error(`${filename}: extends must contain recommended or strict`);
+  const explicitRules = config.rules === undefined ? {} : config.rules;
+  if (!explicitRules || typeof explicitRules !== 'object' || Array.isArray(explicitRules)) throw new Error(`${filename}: rules must be an object`);
+  const rules = { ...Object.fromEntries(extendsList.flatMap((preset) => Object.entries(PRESETS[preset]))), ...explicitRules };
   for (const [code, severity] of Object.entries(rules)) {
     if (!rulesByCode.has(code)) throw new Error(`${filename}: unknown rule ${code}`);
     if (!['off', 'error', 'warn', 'info'].includes(severity)) throw new Error(`${filename}: invalid severity for ${code}`);
@@ -45,7 +52,16 @@ export function loadConfig({ cwd = process.cwd(), configPath, noConfig = false }
   if (!Array.isArray(exclude) || exclude.some((item) => typeof item !== 'string' || !item || path.posix.isAbsolute(item) || path.win32.isAbsolute(item) || item.includes('\\') || item.split('/').includes('..') || item.startsWith('!'))) {
     throw new Error(`${filename}: exclude must be an array of relative forward-slash patterns`);
   }
-  return { root: path.dirname(filename), rules, exclude };
+  const overrides = config.overrides === undefined ? [] : config.overrides;
+  if (!Array.isArray(overrides)) throw new Error(`${filename}: overrides must be an array`);
+  for (const override of overrides) {
+    if (!override || typeof override !== 'object' || !Array.isArray(override.files) || override.files.some((item) => typeof item !== 'string') || !override.rules || typeof override.rules !== 'object' || Array.isArray(override.rules)) throw new Error(`${filename}: each override needs files and rules`);
+    for (const [code, severity] of Object.entries(override.rules)) {
+      if (!rulesByCode.has(code)) throw new Error(`${filename}: unknown rule ${code}`);
+      if (!['off', 'error', 'warn', 'info'].includes(severity)) throw new Error(`${filename}: invalid severity for ${code}`);
+    }
+  }
+  return { root: path.dirname(filename), rules, exclude, overrides };
 }
 
 // Only *, ** and ? are supported; all other characters are literal.
@@ -70,4 +86,13 @@ export function isExcluded(target, config, cwd = process.cwd()) {
   const relative = path.relative(config.root, path.resolve(cwd, target)).split(path.sep).join('/');
   if (relative === '..' || relative.startsWith('../') || path.isAbsolute(relative)) return false;
   return config.exclude.some((pattern) => globRegex(pattern).test(relative));
+}
+
+export function settingsForTarget(target, config, cwd = process.cwd()) {
+  const settings = { ...config.rules };
+  const relative = path.relative(config.root, path.resolve(cwd, target)).split(path.sep).join('/');
+  for (const override of config.overrides ?? []) {
+    if (override.files.some((pattern) => globRegex(pattern).test(relative))) Object.assign(settings, override.rules);
+  }
+  return settings;
 }

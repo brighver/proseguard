@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadConfig, isExcluded } from '../src/config.js';
+import { loadConfig, isExcluded, settingsForTarget } from '../src/config.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const bin = path.join(root, 'bin', 'proseguard.js');
@@ -78,4 +78,12 @@ test('explicit configuration and invalid configurations produce useful errors', 
   }
   writeFileSync(path.join(dir, '.proseguard.json'), '{');
   assert.match(run(dir, ['lint', '-'], 'text').stderr, /invalid JSON/);
+}));
+
+test('configuration presets and file overrides resolve per target', () => withProject((dir) => {
+  config(dir, { extends: 'strict', overrides: [{ files: ['docs/**'], rules: { 'SPELL-02': 'off' } }] });
+  const found = loadConfig({ cwd: dir });
+  assert.equal(found.rules['SPELL-02'], 'error');
+  assert.equal(settingsForTarget('docs/guide.md', found, dir)['SPELL-02'], 'off');
+  assert.equal(settingsForTarget('README.md', found, dir)['SPELL-02'], 'error');
 }));

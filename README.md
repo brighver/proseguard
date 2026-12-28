@@ -113,6 +113,21 @@ Run `node ../proseguard/bin/proseguard.js init` from a project to create this fi
 }
 ```
 
+Projects can add approved terms and deterministic local rules. Dictionary words suppress spelling findings. Custom rules default to error severity and use the same pattern fields as built in rules.
+
+```json
+{
+  "dictionary": ["WebAssembly", "Proseguard"],
+  "customRules": [
+    {
+      "code": "TEAM-01",
+      "pattern": "utilize",
+      "message": "Prefer a simpler word than {match}."
+    }
+  ]
+}
+```
+
 ## Use the library
 
 The package exposes the same engine used by the CLI for Node.js integrations.

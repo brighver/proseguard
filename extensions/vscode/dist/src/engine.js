@@ -86,7 +86,7 @@ function compareFindings(a, b) {
   return a.line - b.line || a.column - b.column || a.code.localeCompare(b.code);
 }
 
-function lintMasked(text, masked, rules) {
+function lintMasked(text, masked, rules, dictionary = []) {
   const rawLines = text.split('\n');
   const lines = masked.split('\n');
   const findings = [];
@@ -106,6 +106,7 @@ function lintMasked(text, masked, rules) {
         }
         if (isIgnored(rawLines, index, rule.code)) continue;
         if (isReportedSpelling(line, match.index, rule)) continue;
+        if (rule.category === 'spell' && dictionary.includes(match[0].toLocaleLowerCase())) continue;
         if (hasUnicodeWordNeighbor(line, match.index, match[0].length)) continue;
         const raw = rawLines[index];
         const textMatch = raw.slice(match.index, match.index + match[0].length);
@@ -138,14 +139,14 @@ function configureFindings(findings, settings = {}) {
   );
 }
 
-export function lintText(text, rules, { markdown = false, ruleSettings = {} } = {}) {
+export function lintText(text, rules, { markdown = false, ruleSettings = {}, dictionary = [] } = {}) {
   const masked = maskQuotations(maskDestinations(markdown ? maskMarkdown(text) : text, markdown));
-  return configureFindings(lintMasked(text, masked, rules), ruleSettings).sort(compareFindings);
+  return configureFindings(lintMasked(text, masked, rules, dictionary), ruleSettings).sort(compareFindings);
 }
 
-export function lintCommitMessage(text, rules, { ruleSettings = {} } = {}) {
+export function lintCommitMessage(text, rules, { ruleSettings = {}, dictionary = [] } = {}) {
   const commitMasked = maskCommitMessage(text);
-  const findings = lintMasked(text, maskQuotations(maskDestinations(commitMasked, false)), rules);
+  const findings = lintMasked(text, maskQuotations(maskDestinations(commitMasked, false)), rules, dictionary);
   const lines = text.split('\n');
   findings.push(...checkCommitMessage(commitMasked.split('\n')).filter((finding) => !isIgnored(lines, finding.line - 1, finding.code)));
   return configureFindings(findings, ruleSettings).sort(compareFindings);
@@ -161,12 +162,12 @@ function matchCase(original, replacement) {
   return replacement;
 }
 
-export function fixText(text, rules, { markdown = false, commit = false, ruleSettings = {} } = {}) {
+export function fixText(text, rules, { markdown = false, commit = false, ruleSettings = {}, dictionary = [] } = {}) {
   let current = text;
   let fixed = 0;
 
   for (let pass = 0; pass < 5; pass += 1) {
-    const findings = (commit ? lintCommitMessage(current, rules, { ruleSettings }) : lintText(current, rules, { markdown, ruleSettings }))
+    const findings = (commit ? lintCommitMessage(current, rules, { ruleSettings, dictionary }) : lintText(current, rules, { markdown, ruleSettings, dictionary }))
       .filter((finding) => finding.replacement);
     if (findings.length === 0) break;
 

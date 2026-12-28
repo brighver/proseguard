@@ -87,3 +87,11 @@ test('configuration presets and file overrides resolve per target', () => withPr
   assert.equal(settingsForTarget('docs/guide.md', found, dir)['SPELL-02'], 'off');
   assert.equal(settingsForTarget('README.md', found, dir)['SPELL-02'], 'error');
 }));
+
+test('custom rules and dictionary entries are applied', () => withProject((dir) => {
+  config(dir, { dictionary: ['recieve'], customRules: [{ code: 'TEAM-01', pattern: 'foobar', message: 'Use the approved term instead of {match}.' }] });
+  let result = run(dir, ['lint', '-'], 'recieve foobar');
+  assert.equal(result.status, 1);
+  assert.doesNotMatch(result.stdout, /SPELL-02/);
+  assert.match(result.stdout, /TEAM-01/);
+}));

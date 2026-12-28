@@ -9,13 +9,13 @@ import {
 export { maskMarkdown };
 
 export function lintText(text, options = {}) {
-  return lintTextWith(text, patternRules, options);
+  return lintTextWith(text, [...patternRules, ...(options.customRules ?? [])], options);
 }
 
 export function lintCommitMessage(text, options = {}) {
-  return lintCommitWith(text, patternRules, options);
+  return lintCommitWith(text, [...patternRules, ...(options.customRules ?? [])], options);
 }
 
 export function fixText(text, options = {}) {
-  return fixTextWith(text, patternRules, options);
+  return fixTextWith(text, [...patternRules, ...(options.customRules ?? [])], options);
 }

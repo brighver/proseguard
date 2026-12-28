@@ -169,9 +169,9 @@ function runLint(args) {
     console.error(`proseguard: ${error.message}`);
     return 2;
   }
-  const lintText = (text, target, opts = {}) => lintTextWith(text, { ...opts, ruleSettings: settingsForTarget(target, config) });
-  const lintCommitMessage = (text, target) => lintCommitWith(text, { ruleSettings: settingsForTarget(target, config) });
-  const fixText = (text, target, opts = {}) => fixTextWith(text, { ...opts, ruleSettings: settingsForTarget(target, config) });
+  const lintText = (text, target, opts = {}) => lintTextWith(text, { ...opts, ruleSettings: settingsForTarget(target, config), customRules: config.customRules, dictionary: config.dictionary });
+  const lintCommitMessage = (text, target) => lintCommitWith(text, { ruleSettings: settingsForTarget(target, config), customRules: config.customRules, dictionary: config.dictionary });
+  const fixText = (text, target, opts = {}) => fixTextWith(text, { ...opts, ruleSettings: settingsForTarget(target, config), customRules: config.customRules, dictionary: config.dictionary });
 
   const results = [];
   const severityRank = { error: 0, warn: 1, info: 2 };

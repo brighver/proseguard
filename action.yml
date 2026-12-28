@@ -18,6 +18,14 @@ inputs:
     description: 'Lowest severity that fails the step: error, warn, or info. Defaults to error.'
     required: false
     default: 'error'
+  annotations:
+    description: 'Emit GitHub workflow annotations for findings.'
+    required: false
+    default: 'true'
+  sarif-file:
+    description: 'Optional path where the action writes SARIF output.'
+    required: false
+    default: ''
 
 runs:
   using: 'composite'
@@ -27,6 +35,8 @@ runs:
         INPUT_FILES: ${{ inputs.files }}
         INPUT_COMMIT_MSG: ${{ inputs.commit-msg }}
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_ANNOTATIONS: ${{ inputs.annotations }}
+        SARIF_FILE: ${{ inputs.sarif-file }}
         EVENT_NAME: ${{ github.event_name }}
         PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         PUSH_BEFORE: ${{ github.event.before }}

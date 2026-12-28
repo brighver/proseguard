@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { rmSync } from 'node:fs';
+import path from 'node:path';
 import { changedFiles, parseInputFiles, runAction } from '../scripts/action.js';
 
 test('explicit multiline input preserves spaces in paths', () => {
@@ -28,4 +30,19 @@ test('action passes changed filenames as distinct arguments and retains errors',
   const result = runAction({ EVENT_NAME: 'push', PUSH_BEFORE: 'abc', INPUT_COMMIT_MSG: 'message.txt' }, run);
   assert.equal(result, 2);
   assert.deepEqual(calls[2].slice(-3), ['--', 'a file.md', '-dash.md']);
+});
+
+test('action emits annotations and a SARIF file from JSON findings', () => {
+  const calls = [];
+  const sarifFile = path.join(process.cwd(), '.tmp', 'action-test.sarif');
+  const env = { EVENT_NAME: 'push', INPUT_FILES: 'README.md', INPUT_ANNOTATIONS: 'true', SARIF_FILE: sarifFile };
+  const run = (command, args) => {
+    calls.push(args);
+    return command === process.execPath
+      ? { status: 1, stdout: JSON.stringify({ results: [{ file: 'README.md', findings: [{ code: 'SPELL-02', severity: 'error', line: 2, column: 4, length: 7, message: 'Use receive.' }] }] }) }
+      : { status: 0, stdout: '' };
+  };
+  assert.equal(runAction(env, run), 1);
+  assert.ok(calls[0].includes('--json'));
+  rmSync(sarifFile, { force: true });
 });

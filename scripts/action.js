@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appendFileSync, writeFileSync } from 'node:fs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -33,15 +34,34 @@ export function runAction(env = process.env, run = spawnSync) {
     console.error(`proseguard: cannot determine changed files: ${error.message}`);
     return 2;
   }
+  const findings = [];
   const lint = (...args) => {
-    const result = run(process.execPath, [path.join(root, 'bin/proseguard.js'), 'lint', '--fail-on', failOn, ...args], { stdio: 'inherit' });
+    const result = run(process.execPath, [path.join(root, 'bin/proseguard.js'), 'lint', '--json', '--fail-on', failOn, ...args], { encoding: 'utf8' });
     if (result.error) console.error(`proseguard: ${result.error.message}`);
+    if (result.stdout) {
+      try { findings.push(...JSON.parse(result.stdout).results.flatMap((item) => item.findings.map((finding) => ({ ...finding, file: item.file })))); }
+      catch { console.error(result.stdout); }
+    }
     return result.error || result.status === null ? 2 : result.status;
   };
   let status = 0;
   if (env.INPUT_COMMIT_MSG) status = Math.max(status, lint('--commit-msg', env.INPUT_COMMIT_MSG));
   if (files.length) status = Math.max(status, lint('--', ...files));
   else if (!env.INPUT_COMMIT_MSG) console.log('proseguard: no Markdown or text files to lint; set the files input to lint specific paths.');
+  for (const finding of findings) {
+    const command = finding.severity === 'error' ? 'error' : finding.severity === 'warn' ? 'warning' : 'notice';
+    const message = `${finding.code} ${finding.message}`.replace(/[\r\n]/g, ' ');
+    if (env.INPUT_ANNOTATIONS !== 'false') console.log(`::${command} file=${finding.file},line=${finding.line},col=${finding.column},title=proseguard::${message}`);
+  }
+  const summary = `${findings.length} finding${findings.length === 1 ? '' : 's'} found by proseguard.`;
+  if (env.GITHUB_STEP_SUMMARY) {
+    const rows = findings.map((finding) => `| ${finding.file} | ${finding.line} | ${finding.code} | ${finding.message.replace(/\|/g, '\\|')} |`).join('\n');
+    appendFileSync(env.GITHUB_STEP_SUMMARY, `## proseguard\n\n${summary}\n\n| File | Line | Rule | Finding |\n| --- | ---: | --- | --- |\n${rows || '|  |  |  | No findings |'}\n`);
+  }
+  if (env.SARIF_FILE) {
+    const sarif = { version: '2.1.0', runs: [{ tool: { driver: { name: 'proseguard' } }, results: findings.map((finding) => ({ ruleId: finding.code, level: finding.severity === 'error' ? 'error' : finding.severity === 'warn' ? 'warning' : 'note', message: { text: finding.message }, locations: [{ physicalLocation: { artifactLocation: { uri: finding.file }, region: { startLine: finding.line, startColumn: finding.column } } }] })) }] };
+    writeFileSync(env.SARIF_FILE, JSON.stringify(sarif, null, 2));
+  }
   return status;
 }
 

@@ -66,6 +66,8 @@ The action checks files in your repository, not the proseguard repository. Chang
 
 The action requires Node.js 18 or newer on the runner. If `files` is omitted, it checks changed Markdown and text files for a push or pull request; the checkout needs the relevant Git history. It also accepts `commit-msg` and `fail-on`. Supply multiple paths separated by spaces, or one path per line when a filename contains spaces. `@main` follows the latest changes; pin the action to a commit SHA for a fixed version.
 
+The action emits GitHub workflow annotations and an Actions job summary by default. Set `annotations: false` to disable inline annotations. Set `sarif-file: proseguard.sarif` to write a SARIF file, then upload it with GitHub's `github/codeql-action/upload-sarif` action.
+
 ## Playground, MCP, and agent skill
 
 - **Playground** — try the [online playground](https://brighver.github.io/proseguard/playground/), or run `npm run playground` from the proseguard clone and open `http://localhost:4173/playground/`. Text is processed in your browser.

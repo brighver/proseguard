@@ -22,7 +22,9 @@ jobs:
 
       - name: Build VS Code extension
         shell: pwsh
-        run: ./scripts/package-vscode.ps1
+        run: |
+          Remove-Item -LiteralPath extensions/vscode/*.vsix -Force -ErrorAction SilentlyContinue
+          ./scripts/package-vscode.ps1
 
       - name: Publish release and VSIX
         uses: softprops/action-gh-release@v2

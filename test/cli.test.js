@@ -62,6 +62,15 @@ test('lint --json returns structured findings', () => {
   assert.ok(codes.includes('SPELL-09'));
 });
 
+test('lint --sarif returns SARIF 2.1.0 output', () => {
+  const result = run(['lint', '--sarif', 'test/fixtures/sample.md']);
+  assert.equal(result.status, 1);
+  const payload = JSON.parse(result.stdout);
+  assert.equal(payload.version, '2.1.0');
+  assert.equal(payload.runs[0].tool.driver.name, 'proseguard');
+  assert.ok(payload.runs[0].results.length > 0);
+});
+
 test('lint --commit-msg checks a commit message file', () => {
   const result = run(['lint', '--commit-msg', 'test/fixtures/COMMIT_EDITMSG']);
   assert.equal(result.status, 1);

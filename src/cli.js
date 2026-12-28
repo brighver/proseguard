@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { lintText as lintTextWith, lintCommitMessage as lintCommitWith, fixText as fixTextWith } from './lint.js';
 import { loadConfig, isExcluded } from './config.js';
 import { allRules } from './rules/index.js';
-import { formatPretty, toJson } from './report.js';
+import { formatPretty, toJson, toSarif } from './report.js';
 import { runMcpServer } from './mcp.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -30,6 +30,7 @@ Lint options:
   --fail-on <level>     Exit 1 when a finding at this severity or higher
                         exists: error, warn, or info. Default: error.
   --json                Print machine-readable JSON.
+  --sarif               Print SARIF 2.1.0 for code scanning.
   --no-color            Disable ANSI colors.
   --config <file>       Use this configuration file.
   --no-config           Ignore project configuration.
@@ -83,6 +84,7 @@ export function formatRulesTable(rules) {
 function parseLintArgs(args) {
   const options = {
     json: false,
+    sarif: false,
     fix: false,
     failOn: 'error',
     color: Boolean(process.stdout.isTTY) && !process.env.NO_COLOR,
@@ -99,6 +101,8 @@ function parseLintArgs(args) {
       break;
     } else if (arg === '--json') {
       options.json = true;
+    } else if (arg === '--sarif') {
+      options.sarif = true;
     } else if (arg === '--fix') {
       options.fix = true;
     } else if (arg === '--no-color') {
@@ -181,7 +185,12 @@ function runLint(args) {
   }
 
   const finish = () => {
-    if (options.json) {
+    if (options.json && options.sarif) {
+      console.error('proseguard: --json and --sarif cannot be combined.');
+      return 2;
+    } else if (options.sarif) {
+      console.log(JSON.stringify(toSarif(results), null, 2));
+    } else if (options.json) {
       console.log(JSON.stringify(toJson(results), null, 2));
     } else {
       console.log(formatPretty(results, { color: options.color }));

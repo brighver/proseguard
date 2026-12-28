@@ -16,3 +16,8 @@
 - Update the playground, MCP server, benchmark, and agent skill.
 
 This release changes the CLI name, suppression directive, rule codes, and skill path. Existing integrations need updating.
+## Unreleased
+
+- Added a public Node.js API through the package root.
+- Added SARIF 2.1.0 output with the `--sarif` CLI option.
+

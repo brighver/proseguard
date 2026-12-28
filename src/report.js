@@ -40,6 +40,18 @@ export function toJson(results) {
   return { results, summary: buildSummary(results) };
 }
 
+export function toSarif(results) {
+  const rules = new Map();
+  const sarifResults = [];
+  for (const result of results) {
+    for (const finding of result.findings) {
+      rules.set(finding.code, { id: finding.code, name: finding.code, shortDescription: { text: finding.message }, defaultConfiguration: { level: finding.severity === 'error' ? 'error' : finding.severity === 'warn' ? 'warning' : 'note' } });
+      sarifResults.push({ ruleId: finding.code, level: finding.severity === 'error' ? 'error' : finding.severity === 'warn' ? 'warning' : 'note', message: { text: finding.message }, locations: [{ physicalLocation: { artifactLocation: { uri: result.file }, region: { startLine: finding.line, startColumn: finding.column, endColumn: finding.column + finding.length } } }] });
+    }
+  }
+  return { version: '2.1.0', '$schema': 'https://json.schemastore.org/sarif-2.1.0.json', runs: [{ tool: { driver: { name: 'proseguard', informationUri: 'https://github.com/brighver/proseguard', rules: [...rules.values()] } }, results: sarifResults }] };
+}
+
 export function formatPretty(results, { color = false } = {}) {
   const lines = [];
   for (const { file, findings, fixed } of results) {

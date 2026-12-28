@@ -3,6 +3,10 @@
   "version": "0.3.0",
   "description": "English writing linter and agent skill for developer documentation, UI copy, and commits.",
   "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
   "bin": {
     "proseguard": "bin/proseguard.js"
   },

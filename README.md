@@ -30,6 +30,8 @@ There is nothing to install inside the proseguard clone. Run the commands from y
 
 Add `--fail-on warn` to make warnings fail a CI step, or `--json` for machine-readable output. `--fix` rewrites mapped spelling mistakes in place; review the changes afterward. Use `-` instead of a filename to read plain text from standard input. Exit codes are `0` for success, `1` when findings meet the chosen threshold, and `2` for usage, configuration, or read errors. The default threshold is `error`.
 
+Use `--sarif` to emit SARIF 2.1.0 for GitHub code scanning and other compatible tools. SARIF and JSON output cannot be selected together.
+
 With `--fix -`, corrected text goes to standard output and the exit code reflects any remaining findings. Use stdin on its own, without `--json` or additional file paths.
 
 ## See findings as you type in VS Code
@@ -99,6 +101,18 @@ Create `.proseguard.json` in your project to change rules or exclude files.
   "exclude": ["vendor/**", "**/*.generated.md"]
 }
 ```
+
+## Use the library
+
+The package exposes the same engine used by the CLI for Node.js integrations.
+
+```js
+import { lintText } from 'proseguard';
+
+const findings = lintText('Please recieve the request.', { markdown: false });
+```
+
+The public API also includes `lintCommitMessage`, `fixText`, `allRules`, `loadConfig`, and `toSarif`.
 
 Rule values are `off`, `error`, `warn`, or `info`; unspecified rules retain their defaults. Overrides apply to findings and fixes, including commit-message checks. `--fail-on` determines which configured severities cause exit code `1`. An unknown rule, invalid severity, malformed configuration, or unknown option causes exit code `2`.
 

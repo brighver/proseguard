@@ -20,6 +20,8 @@ Usage:
   proseguard lint --fix <file...>
   proseguard rules [--json]
   proseguard init
+  proseguard explain <CODE>
+  proseguard validate-config [file]
   proseguard mcp
   proseguard --help | --version
 
@@ -305,6 +307,27 @@ export async function main(argv) {
       console.log(`Created ${filename}`);
       return 0;
     } catch (error) { console.error(`proseguard: cannot create ${filename}: ${error.message}`); return 2; }
+  }
+  if (command === 'validate-config') {
+    if (rest.length > 1) { console.error('proseguard: validate-config accepts at most one file path.'); return 2; }
+    try {
+      const config = loadConfig({ configPath: rest[0] });
+      console.log(`Configuration is valid (${Object.keys(config.rules).length} rule override${Object.keys(config.rules).length === 1 ? '' : 's'}, ${config.customRules.length} custom rule${config.customRules.length === 1 ? '' : 's'}).`);
+      return 0;
+    } catch (error) { console.error(`proseguard: ${error.message}`); return 2; }
+  }
+  if (command === 'explain') {
+    if (rest.length !== 1 || !/^[A-Z][A-Z0-9]*-\d+$/.test(rest[0])) { console.error('proseguard: explain needs one rule code, for example SPELL-02.'); return 2; }
+    const rule = allRules.find((item) => item.code === rest[0].toUpperCase());
+    if (!rule) { console.error(`proseguard: unknown rule ${rest[0]}.`); return 2; }
+    console.log(`${rule.code}  ${rule.description}`);
+    console.log(`Category  ${rule.category}`);
+    console.log(`Severity  ${rule.severity}`);
+    console.log(`Message   ${rule.message ?? rule.description}`);
+    if (rule.examples?.bad?.length) { console.log('\nExamples to review'); for (const example of rule.examples.bad) console.log(`  ${example}`); }
+    if (rule.examples?.good?.length) { console.log('\nBetter examples'); for (const example of rule.examples.good) console.log(`  ${example}`); }
+    console.log(`\nSuppress with proseguard-ignore ${rule.code} -- reason`);
+    return 0;
   }
   if (command === 'rules') {
     if (rest.includes('--json')) {

@@ -43,6 +43,29 @@ test('rules --json prints valid JSON', () => {
   assert.ok(codes.includes('COMMIT-01'));
 });
 
+test('explain prints rule guidance', () => {
+  const result = run(['explain', 'SPELL-02']);
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /SPELL-02/);
+  assert.match(result.stdout, /Better examples/);
+  assert.match(result.stdout, /proseguard-ignore SPELL-02/);
+  assert.equal(run(['explain', 'UNKNOWN-99']).status, 2);
+});
+
+test('validate-config validates the project configuration', () => {
+  const result = run(['validate-config', 'test/fixtures/missing-config.json']);
+  assert.equal(result.status, 2);
+  const tempRoot = process.env.PROSEGUARD_TEST_TMP || path.join(root, '.tmp');
+  mkdirSync(tempRoot, { recursive: true });
+  const file = path.join(tempRoot, 'valid-config.json');
+  writeFileSync(file, JSON.stringify({ extends: 'recommended', dictionary: ['Proseguard'] }));
+  try {
+    const valid = run(['validate-config', file]);
+    assert.equal(valid.status, 0);
+    assert.match(valid.stdout, /Configuration is valid/);
+  } finally { rmSync(file, { force: true }); }
+});
+
 test('lint exits 1 on error-severity findings', () => {
   const result = run(['lint', 'test/fixtures/sample.md']);
   assert.equal(result.status, 1);

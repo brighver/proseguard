@@ -106,6 +106,8 @@ Create `.proseguard.json` in your project to change rules or exclude files.
 
 Run `node ../proseguard/bin/proseguard.js init` from a project to create this file. Use `"extends": "strict"` to enable every rule as an error. File overrides can apply different settings to matching paths.
 
+Use `node ../proseguard/bin/proseguard.js validate-config` to check the nearest project configuration before CI. Explain any built in rule with `node ../proseguard/bin/proseguard.js explain SPELL-02`.
+
 ```json
 {
   "extends": "recommended",

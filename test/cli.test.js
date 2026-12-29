@@ -66,6 +66,25 @@ test('validate-config validates the project configuration', () => {
   } finally { rmSync(file, { force: true }); }
 });
 
+test('baseline create and lint suppress existing findings', () => {
+  const tempRoot = process.env.PROSEGUARD_TEST_TMP || path.join(root, '.tmp');
+  mkdirSync(tempRoot, { recursive: true });
+  const file = path.join(tempRoot, 'baseline-sample.md');
+  const baseline = path.join(tempRoot, 'baseline.json');
+  writeFileSync(file, 'Please recieve it.\n');
+  try {
+    const created = run(['baseline', 'create', file, '--output', baseline]);
+    assert.equal(created.status, 0);
+    assert.match(created.stdout, /Created/);
+    const clean = run(['lint', '--baseline', baseline, file]);
+    assert.equal(clean.status, 0);
+    assert.match(clean.stdout, /No findings/);
+    writeFileSync(file, 'Please recieve it.\nPlease teh request.\n');
+    const newFinding = run(['lint', '--baseline', baseline, file]);
+    assert.equal(newFinding.status, 1);
+  } finally { rmSync(file, { force: true }); rmSync(baseline, { force: true }); }
+});
+
 test('lint exits 1 on error-severity findings', () => {
   const result = run(['lint', 'test/fixtures/sample.md']);
   assert.equal(result.status, 1);

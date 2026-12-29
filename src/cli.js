@@ -6,6 +6,7 @@ import { loadConfig, isExcluded, settingsForTarget } from './config.js';
 import { allRules } from './rules/index.js';
 import { formatPretty, toJson, toSarif } from './report.js';
 import { runMcpServer } from './mcp.js';
+import { loadBaseline, writeBaseline, findingKey } from './baseline.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(path.resolve(here, '../package.json'), 'utf8'));
@@ -22,6 +23,7 @@ Usage:
   proseguard init
   proseguard explain <CODE>
   proseguard validate-config [file]
+  proseguard baseline create [file...]
   proseguard mcp
   proseguard --help | --version
 
@@ -96,6 +98,7 @@ function parseLintArgs(args) {
     error: null,
     configPath: undefined,
     noConfig: false,
+    baseline: null,
   };
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
@@ -112,6 +115,10 @@ function parseLintArgs(args) {
       options.color = false;
     } else if (arg === '--no-config') {
       options.noConfig = true;
+    } else if (arg === '--baseline' || arg.startsWith('--baseline=')) {
+      const value = arg === '--baseline' ? args[++index] : arg.slice('--baseline='.length);
+      if (!value || value.startsWith('--')) { options.error = '--baseline needs a file path.'; return options; }
+      options.baseline = value;
     } else if (arg === '--config' || arg.startsWith('--config=')) {
       const value = arg === '--config' ? args[++index] : arg.slice('--config='.length);
       if (!value || value.startsWith('--')) {
@@ -176,6 +183,11 @@ function runLint(args) {
   const fixText = (text, target, opts = {}) => fixTextWith(text, { ...opts, ruleSettings: settingsForTarget(target, config), customRules: config.customRules, dictionary: config.dictionary });
 
   const results = [];
+  let baseline;
+  if (options.baseline) {
+    try { baseline = loadBaseline(options.baseline); }
+    catch (error) { console.error(`proseguard: ${error.message}`); return 2; }
+  }
   const severityRank = { error: 0, warn: 1, info: 2 };
   const threshold = severityRank[options.failOn] ?? 0;
   const hasFailure = (findings) => findings.some((finding) => severityRank[finding.severity] <= threshold);
@@ -188,6 +200,7 @@ function runLint(args) {
   }
 
   const finish = () => {
+    if (baseline) for (const result of results) result.findings = result.findings.filter((finding) => !baseline.has(findingKey(result.file, finding)));
     if (options.json && options.sarif) {
       console.error('proseguard: --json and --sarif cannot be combined.');
       return 2;
@@ -315,6 +328,31 @@ export async function main(argv) {
       console.log(`Configuration is valid (${Object.keys(config.rules).length} rule override${Object.keys(config.rules).length === 1 ? '' : 's'}, ${config.customRules.length} custom rule${config.customRules.length === 1 ? '' : 's'}).`);
       return 0;
     } catch (error) { console.error(`proseguard: ${error.message}`); return 2; }
+  }
+  if (command === 'baseline') {
+    if (rest[0] !== 'create') { console.error('proseguard: use `baseline create [file...]`.'); return 2; }
+    const targetArgs = rest.slice(1);
+    if (!targetArgs.length) { console.error('proseguard: baseline create needs at least one file.'); return 2; }
+    const outputIndex = targetArgs.indexOf('--output');
+    const output = outputIndex >= 0 ? targetArgs[outputIndex + 1] : '.proseguard-baseline.json';
+    const targets = outputIndex >= 0 ? targetArgs.slice(0, outputIndex) : targetArgs;
+    if (!output || !targets.length) { console.error('proseguard: baseline create needs files and an output path.'); return 2; }
+    const status = runLint([...targets, '--json']);
+    if (status === 2) return status;
+    try {
+      const config = loadConfig();
+      const generated = [];
+      for (const target of targets) {
+        if (isExcluded(target, config)) continue;
+        let text;
+        try { text = readSource(target); } catch (error) { console.error(`proseguard: cannot read ${target}: ${error.message}`); return 2; }
+        const markdown = MARKDOWN_EXT.has(path.extname(target).toLowerCase());
+        generated.push({ file: target, findings: lintTextWith(text, { markdown, ruleSettings: settingsForTarget(target, config), customRules: config.customRules, dictionary: config.dictionary }) });
+      }
+      writeBaseline(output, generated);
+      console.log(`Created ${output} with ${generated.reduce((sum, item) => sum + item.findings.length, 0)} finding(s).`);
+      return 0;
+    } catch (error) { console.error(`proseguard: cannot write baseline: ${error.message}`); return 2; }
   }
   if (command === 'explain') {
     if (rest.length !== 1 || !/^[A-Z][A-Z0-9]*-\d+$/.test(rest[0])) { console.error('proseguard: explain needs one rule code, for example SPELL-02.'); return 2; }

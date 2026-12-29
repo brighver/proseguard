@@ -26,6 +26,10 @@ inputs:
     description: 'Optional path where the action writes SARIF output.'
     required: false
     default: ''
+  baseline:
+    description: 'Optional baseline file. Existing findings in this file do not fail the action.'
+    required: false
+    default: ''
 
 runs:
   using: 'composite'
@@ -37,6 +41,7 @@ runs:
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
         INPUT_ANNOTATIONS: ${{ inputs.annotations }}
         SARIF_FILE: ${{ inputs.sarif-file }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
         EVENT_NAME: ${{ github.event_name }}
         PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         PUSH_BEFORE: ${{ github.event.before }}

@@ -46,3 +46,13 @@ test('action emits annotations and a SARIF file from JSON findings', () => {
   assert.ok(calls[0].includes('--json'));
   rmSync(sarifFile, { force: true });
 });
+
+test('action forwards a baseline path to the CLI', () => {
+  let lintArgs;
+  const run = (command, args) => {
+    if (command === process.execPath) lintArgs = args;
+    return command === process.execPath ? { status: 0, stdout: JSON.stringify({ results: [] }) } : { status: 0, stdout: '' };
+  };
+  assert.equal(runAction({ EVENT_NAME: 'push', INPUT_FILES: 'README.md', INPUT_BASELINE: '.proseguard-baseline.json' }, run), 0);
+  assert.deepEqual(lintArgs.slice(lintArgs.indexOf('--baseline'), lintArgs.indexOf('--baseline') + 2), ['--baseline', '.proseguard-baseline.json']);
+});

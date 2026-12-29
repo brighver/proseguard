@@ -32,6 +32,15 @@ Add `--fail-on warn` to make warnings fail a CI step, or `--json` for machine-re
 
 Use `--sarif` to emit SARIF 2.1.0 for GitHub code scanning and other compatible tools. SARIF and JSON output cannot be selected together.
 
+For an existing project, create a baseline and enforce only new findings:
+
+```sh
+node ../proseguard/bin/proseguard.js baseline create README.md docs/*.md --output .proseguard-baseline.json
+node ../proseguard/bin/proseguard.js lint --baseline .proseguard-baseline.json README.md docs/*.md
+```
+
+Commit the baseline file. Refresh it intentionally after fixing old findings. A baseline matches the file, rule, location, and text of each existing finding.
+
 With `--fix -`, corrected text goes to standard output and the exit code reflects any remaining findings. Use stdin on its own, without `--json` or additional file paths.
 
 ## See findings as you type in VS Code
@@ -66,7 +75,7 @@ The action checks files in your repository, not the proseguard repository. Chang
 
 The action requires Node.js 18 or newer on the runner. If `files` is omitted, it checks changed Markdown and text files for a push or pull request; the checkout needs the relevant Git history. It also accepts `commit-msg` and `fail-on`. Supply multiple paths separated by spaces, or one path per line when a filename contains spaces. `@main` follows the latest changes; pin the action to a commit SHA for a fixed version.
 
-The action emits GitHub workflow annotations and an Actions job summary by default. Set `annotations: false` to disable inline annotations. Set `sarif-file: proseguard.sarif` to write a SARIF file, then upload it with GitHub's `github/codeql-action/upload-sarif` action.
+The action emits GitHub workflow annotations and an Actions job summary by default. Set `annotations: false` to disable inline annotations. Set `baseline: .proseguard-baseline.json` to ignore findings already recorded in a baseline. Set `sarif-file: proseguard.sarif` to write a SARIF file, then upload it with GitHub's `github/codeql-action/upload-sarif` action.
 
 ## Playground, MCP, and agent skill
 

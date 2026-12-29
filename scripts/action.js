@@ -36,7 +36,8 @@ export function runAction(env = process.env, run = spawnSync) {
   }
   const findings = [];
   const lint = (...args) => {
-    const result = run(process.execPath, [path.join(root, 'bin/proseguard.js'), 'lint', '--json', '--fail-on', failOn, ...args], { encoding: 'utf8' });
+    const baselineArgs = env.INPUT_BASELINE ? ['--baseline', env.INPUT_BASELINE] : [];
+    const result = run(process.execPath, [path.join(root, 'bin/proseguard.js'), 'lint', '--json', '--fail-on', failOn, ...baselineArgs, ...args], { encoding: 'utf8' });
     if (result.error) console.error(`proseguard: ${result.error.message}`);
     if (result.stdout) {
       try { findings.push(...JSON.parse(result.stdout).results.flatMap((item) => item.findings.map((finding) => ({ ...finding, file: item.file })))); }
